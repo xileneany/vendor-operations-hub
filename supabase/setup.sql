@@ -1,6 +1,6 @@
 -- Vendor Operations Hub: public fintech vendor directory
 -- Re-runnable: existing vendor records and evaluation statuses are preserved.
--- Anonymous visitors may read records and update evaluation_status only.
+-- Anonymous visitors may read records. Shared records are read-only in the public demo.
 
 create table if not exists public.vendors (
   id text primary key,
@@ -12,6 +12,9 @@ create table if not exists public.vendors (
   lending_use_case text not null,
   integrations text[] not null default '{}',
   docs_url text,
+  documentation_status text not null default 'Not yet researched'
+    check (documentation_status in ('Verified', 'Public documentation available', 'Access required', 'Not found', 'Not yet researched')),
+  documentation_verified_at date,
   api_status text not null default 'Unknown'
     check (api_status in ('Verified', 'Not verified', 'Unknown')),
   market text not null default 'Unknown',
@@ -103,7 +106,6 @@ alter table public.vendors enable row level security;
 revoke all privileges on table public.vendors from public, anon, authenticated;
 grant usage on schema public to anon, authenticated;
 grant select on table public.vendors to anon, authenticated;
-grant update (evaluation_status, operational_status) on table public.vendors to anon, authenticated;
 
 drop policy if exists "Anyone can read vendor directory" on public.vendors;
 create policy "Anyone can read vendor directory"
@@ -111,9 +113,5 @@ create policy "Anyone can read vendor directory"
   using (true);
 
 drop policy if exists "Anyone can change vendor evaluation status" on public.vendors;
-create policy "Anyone can change vendor evaluation status"
-  on public.vendors for update to anon, authenticated
-  using (true)
-  with check (true);
 
--- No INSERT, DELETE, TRUNCATE, or edits to vendor facts are granted to visitors.
+-- No INSERT, UPDATE, DELETE, or TRUNCATE access is granted to visitors.

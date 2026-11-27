@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./operations.css";
 
 export const metadata: Metadata = {
   title: "Vendor Operations Hub | Fuse",
